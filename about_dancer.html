@@ -1,0 +1,69 @@
+<section class="about py-5 container">
+  <h1 class="display-4">Wind Dancer Model: About This Project</h1>
+
+  <h2 class="mt-4">1. Why I Chose This Model</h2>
+  <p>
+    I chose to model a Wind Dancer because of how expressive and dynamic it is. The flailing, inflatable motion mimics a dancing figure, and I saw it as the perfect opportunity to explore movement, fluid mesh deformation, and real-time animation. These figures are also common in commercial or festival settings, which made it a fun addition to my 3D web showcase.
+  </p>
+
+  <h2 class="mt-4">2. Blender Modeling & Shading Process</h2>
+  <p>
+    I started with a simple cylinder in Blender and reshaped it using proportional editing to taper the top and give it a flowy body. I added arm tubes using extrusions and symmetric modeling. At first, I used a <code>Mirror Modifier</code> to speed up the process—but when I exported the model to GLB, only half of it showed up in the browser.
+  </p>
+  <p>
+    The fix was to apply the mirror modifier and <strong>join</strong> all mirrored parts into one mesh before export. Once joined, the full dancer came through correctly in the web viewer.
+  </p>
+
+  <p>
+    For the material, I used Blender’s Shader Editor to build a lightweight nylon-like look. I applied a <strong>Noise Texture</strong> connected to a <strong>Bump Node</strong> to simulate wrinkles in the fabric. I also used a subtle <code>ColorRamp</code> to break up flat shading. All of this was done under the node setup saved in <code>dancerr</code>.
+  </p>
+
+  <h2 class="mt-4">3. UV Editing</h2>
+  <p>
+    UV mapping was essential to make the texture flow with the shape of the body. In Blender’s UV Editing workspace, I unwrapped the mesh with seams down the sides and arms, then manually adjusted the islands in the <code>UV Edit</code> tab to reduce distortion. This ensured the animated wobble didn’t cause stretching or artifacts in the color.
+  </p>
+
+  <h2 class="mt-4">4. Animation & Wind Simulation Workaround</h2>
+  <p>
+    My original plan was to animate the dancer using a <strong>Wind Force Field</strong> in Blender with a soft-body or cloth modifier. It worked perfectly inside Blender—the figure wobbled naturally like it was filled with air. But when exported to GLB, that simulation data didn’t carry over to Three.js. The web viewer doesn’t support Blender’s physics exports.
+  </p>
+
+  <p>
+    I tried recreating the effect in code using <code>BufferGeometry</code> deformation, but it got messy and jittery. So instead, I created <strong>Shape Keys</strong> in Blender to mimic side-to-side sway and arm flutter. I then keyframed those shape keys into a looped animation and exported that with the GLB.
+  </p>
+
+  <p>
+    In the web viewer, I used <strong>GSAP</strong> and <code>AnimationMixer</code> to drive the movement. The result is a clean, rhythmic wind dance that runs smoothly in the browser without needing cloth physics.
+  </p>
+
+  <pre><code class="language-js">
+// Wind dancer animation setup
+const mixer = new THREE.AnimationMixer(model);
+const clips = gltf.animations;
+
+// Play the shape key animation
+clips.forEach((clip) => {
+  const action = mixer.clipAction(clip);
+  action.play();
+});
+
+// In render loop
+function animate() {
+  requestAnimationFrame(animate);
+  const delta = clock.getDelta();
+  mixer.update(delta);
+  renderer.render(scene, camera);
+}
+  </code></pre>
+
+  <h2 class="mt-4">5. Final Thoughts</h2>
+  <p>
+    This project helped me understand the limits of Blender-to-WebGL workflows and how to adapt creatively. Even though I couldn’t bring over Blender’s wind simulation directly, I learned how to use shape keys and code animation to simulate that effect convincingly. It taught me that a good-looking result doesn’t always need real physics—sometimes, tricking the eye with motion and sound is enough to make it believable.
+  </p>
+
+  <p><strong>Node Setup (Dancerr):</strong></p>
+  <img src="screenshots/dancerr.png" alt="Wind Dancer Shader Node" class="img-fluid rounded shadow mb-4">
+
+  <p><strong>UV Unwrap Layout (UV Edit):</strong></p>
+  <img src="screenshots/uv edit.png" alt="Wind Dancer UV Layout" class="img-fluid rounded shadow mb-5">
+</section>

@@ -1,0 +1,63 @@
+<section class="about py-5 container">
+  <h1 class="display-4">Basketball Model: About This Project</h1>
+
+  <h2 class="mt-4">1. Why I Chose This Model</h2>
+  <p>
+    I chose to model a basketball scene because it's visually dynamic and offered the chance to combine modeling, shading, animation, and interactivity. The movement of the ball, the texturing of the rubber surface, the bounce off the court, and the swish through the hoop all made this project a perfect test of skill—from Blender to the browser.
+  </p>
+
+  <h2 class="mt-4">2. Basketball Shader Design in Blender</h2>
+  <p>
+    The basketball was modeled from a high-resolution <code>UV Sphere</code>. Using procedural textures in the Shader Editor, I combined a <strong>Voronoi Texture</strong> and a <strong>ColorRamp</strong> to simulate the groove pattern, piped into a <strong>Bump Node</strong> for surface depth. To replicate the rubbery pebbled texture, I added a <strong>Noise Texture</strong> with fine scale details and layered it using another bump channel. This material was assigned to the object in a single material slot named <code>ball</code>.
+  </p>
+
+  <p><strong>Basketball Shader Node Setup:</strong></p>
+  <img src="screenshots/basketball settings.png" alt="Basketball Shader Node Graph" class="img-fluid rounded shadow mb-4">
+
+  <h2 class="mt-4">2.1 Court Material & UV Mapping</h2>
+  <p>
+    The court was created from a large plane with a PBR-style wooden floor texture. I combined image textures for base color and bump and used a <code>ColorRamp</code> to enhance the contrast and realism under lighting. Normal and bump data were piped into the <code>Principled BSDF</code> shader to add subtle surface texture.
+  </p>
+
+  <p><strong>Court Shader Node Setup:</strong></p>
+  <img src="screenshots/court settings.png" alt="Court Shader Node Graph" class="img-fluid rounded shadow mb-4">
+
+  <h2 class="mt-4">3. Export Problems & Material Baking</h2>
+  <p>
+    The initial web export was broken. The court appeared pitch black and the basketball lost all its surface bump. Procedural nodes were not supported in the .glb export pipeline, and the materials didn’t display correctly in Three.js.
+  </p>
+
+  <p><strong>Broken Web Scene – Court & Ball:</strong></p>
+  <img src="screenshots/court web bad.png" alt="Broken Court Web View" class="img-fluid rounded shadow mb-3">
+  <img src="screenshots/basket web bad.png" alt="Broken Basketball Appearance" class="img-fluid rounded shadow mb-4">
+
+  <p>
+    I fixed this by baking the procedural textures in Blender into <code>Base Color</code>, <code>Roughness</code>, and <code>Normal</code> maps. I unwrapped new UVs, assigned the baked textures, and exported the new model with <strong>packed textures</strong>. The fixed model worked correctly and preserved the design intent.
+  </p>
+
+  <p><strong>After Fix (Final Web Version):</strong></p>
+  <img src="screenshots/fixed basket.png" alt="Final Web Basketball Scene" class="img-fluid rounded shadow mb-5">
+
+  <h2 class="mt-4">4. Animation & Sound Integration</h2>
+  <p>
+    I also added the dancer model to act as a defender trying to stop the ball  ,I created a short animation in Blender where the ball rotates mid-air and drops into the hoop. This was exported as part of the GLB file. In JavaScript, I used <code>AnimationMixer</code> to trigger the animation, and added synchronized sound effects: ball spin, net impact, and a background crowd cheer.
+  </p>
+
+  <pre><code class="language-js">
+// Trigger animation and sounds
+document.getElementById('playAnimation').addEventListener('click', () => {
+  spinSound.play();
+  netSound.play();
+  crowdSound.play();
+  actions.forEach(action => {
+    action.reset();
+    action.play();
+  });
+});
+  </code></pre>
+
+  <h2 class="mt-4">5. Final Thoughts</h2>
+  <p>
+    This basketball project was a full-stack creative challenge. It taught me how to adapt procedural Blender shaders for the web, troubleshoot material export issues, and enhance the final result using animation and sound. The final result looks just as good in the browser as it did in Blender, proving the pipeline worked—and that I can now take an idea from concept to interactive web deployment.
+  </p>
+</section>

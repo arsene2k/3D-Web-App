@@ -1,0 +1,274 @@
+/* === Load custom font === */
+@font-face {
+  font-family: projectFont;
+  src: url(assets/fonts/lokicola.ttf);
+}
+
+/* === Base styles for all devices (mobile-first) === */
+body {
+  padding-bottom: 5px;
+  background-color: black; /* backup color */
+  background-image: url("screenshots/background.png"); /* Unified background */
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: center;
+  font-family: 'Open Sans', sans-serif;
+}
+
+/* Hero section text fix */
+.hero-section h2,
+.hero-section p {
+  color: white;
+}
+
+/* === Card Images Bigger === */
+.card-img-top {
+  height: 300px;
+  object-fit: cover;
+}
+
+/* === Main contents === */
+.main_contents {
+  margin: 10px 0;
+}
+
+p {
+  font-family: 'Open Sans', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Orbitron', sans-serif;
+}
+
+/* === Model cards with hover effect === */
+.card {
+  border: 0;
+  margin: 10px 0;
+  background-color: rgba(255, 255, 255, 0.85);
+  transition: all 0.3s ease-in-out;
+  border-radius: 8px;
+}
+
+.card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* === Logo styles === */
+.logo {
+  margin-top: 3px;
+}
+
+.logo h1, .logo h2, .logo h3, .logo p {
+  font-family: projectFont;
+  float: left;
+}
+
+.logo h1 {
+  font-size: 29px;
+  margin: -10px 0 -15px 0;
+  padding: 0 2px 0 0;
+}
+
+.logo h2 {
+  font-size: 31px;
+  margin: -6px 0 -15px 0;
+  padding-right: 3px;
+}
+
+.logo h3 {
+  font-size: 18px;
+  margin: 0 -5px;
+}
+
+.logo p {
+  font-size: 7px;
+  margin-top: 23px;
+  padding-left: 3px;
+}
+
+/* === Navigation Bar Styles === */
+.navbar_coca_cola {
+  background-color: #202020;
+  border-width: 0;
+  min-height: 70px;
+}
+
+.navbar_coca_cola .navbar-brand {
+  color: white;
+}
+
+.navbar_coca_cola .navbar-brand:hover {
+  color: limegreen;
+}
+
+.navbar_coca_cola .navbar-nav > li > a {
+  color: white;
+}
+
+.navbar_coca_cola .navbar-nav > li > a:hover,
+.navbar_coca_cola .navbar-nav > li > a:focus {
+  color: limegreen;
+}
+
+.navbar_coca_cola .navbar-nav .nav-item > .active {
+  color: #202020;
+  background-color: #39f;
+}
+
+.navbar_coca_cola .navbar-toggler {
+  border-color: white;
+  outline: none !important;
+}
+
+.navbar_coca_cola .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='white' stroke-width='4' stroke-linecap='round' d='M4 8h24M4 16h24M4 24h24'/%3E%3C/svg%3E");
+}
+
+/* === Dropdown Menu === */
+.dropdown-menu {
+  text-align: left;
+  background-color: #444;
+  margin-top: 20px;
+}
+
+.dropdown-item {
+  color: #f1ee08;
+}
+
+.dropdown-item:hover {
+  color: #000;
+  background-color: #e98074;
+}
+
+/* === Button Glow Upgrade === */
+.btn-primary {
+  background-color: #00b894;
+  border: none;
+}
+
+.btn-primary:hover {
+  background-color: #00cec9;
+  transform: scale(1.05);
+}
+
+/* === Footer Styling === */
+.footer {
+  color: #fff;
+  background-color: #202020;
+  height: 50px;
+}
+
+.navbar-text > a {
+  color: white;
+  font-size: 8px;
+  text-decoration: none;
+}
+
+.navbar-text > p {
+  color: rgb(64, 228, 15);
+  font-size: 15px;
+}
+
+.copyright {
+  padding-top: 13px;
+}
+
+.social {
+  padding-top: 0px;
+}
+
+/* === Responsive Tweaks === */
+
+@media (min-width: 576px) {
+  #main_3d_image {
+    height: 288px;
+  }
+
+  #main_text {
+    float: right;
+    margin-top: 7%;
+  }
+
+  .card {
+    background-color: rgba(255,255,255,0.9);
+  }
+
+  .footer {
+    background-color: #257600;
+    height: 60px;
+  }
+
+  .navbar-text > p {
+    font-size: 18px;
+    color: rgb(228, 75, 15);
+  }
+}
+
+@media (min-width: 768px) {
+  #main_3d_image {
+    height: 363px;
+  }
+
+  .card {
+    background-color: rgba(255,255,255,0.9);
+  }
+
+  #main_text h2 {
+    color: crimson;
+    font-size: 30px;
+  }
+
+  #main_text h3 {
+    color: darkcyan;
+    font-size: 22px;
+  }
+
+  #main_text p {
+    font-size: 15px;
+  }
+
+  .logo h1 { font-size: 41px; }
+  .logo h2 { font-size: 43px; }
+  .logo h3 { font-size: 31px; }
+  .logo p  { font-size: 10px; margin-top: 45px; }
+
+  .footer {
+    background-color: #b890b1;
+  }
+
+  .navbar-text > p {
+    font-size: 18px;
+    color: rgb(12, 5, 3);
+  }
+}
+
+@media (min-width: 992px) {
+  #main_3d_image {
+    height: 500px;
+  }
+
+  #main_text {
+    margin-top: 20%;
+  }
+
+  .card {
+    background-color: rgba(255,255,255,0.9);
+  }
+
+  .logo h1 { font-size: 59px; }
+  .logo h2 { font-size: 65px; }
+  .logo h3 { font-size: 40px; }
+  .logo p  { font-size: 14px; padding-top: 65px; }
+
+  .footer {
+    background-color: grey;
+    height: 75px;
+  }
+
+  .navbar-text > p {
+    color: rgb(237, 17, 138);
+    font-size: 23px;
+  }
+}

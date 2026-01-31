@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sour Gummy - 3D WEB</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Three.js & GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style_button.css" />
+</head>
+
+<body id="bodyColor">
+  <!-- Navbar -->
+ <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html">
+        <h1>3D WEB</h1>
+        <p> Sussex University</p>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="index.html">Home</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="modelsDropdown" role="button" data-bs-toggle="dropdown">
+              Models
+            </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="football.html">Football</a></li>
+              <li><a class="dropdown-item" href="sourGummy.html">Sour Gummy</a></li>
+              <li><a class="dropdown-item" href="dancer.html">Dancer</a></li>
+              <li><a class="dropdown-item" href="basketball.html">Basketball</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Canvas -->
+  <div id="canvas-container" style="width: 100%; height: 80vh; background: #111;"></div>
+
+  <!-- Buttons -->
+  <div class="text-center my-3">
+    <button id="playAnimation" class="btn btn-success m-2">Play Animation</button>
+    <button id="resetAnimation" class="btn btn-secondary m-2">Reset</button>
+    <button id="toggleWireframe" class="btn btn-warning m-2">Toggle Wireframe</button>
+    <button id="toggleLight" class="btn btn-info m-2">Toggle Light</button>
+    <button id="changeColor" class="btn btn-primary m-2">Change Color</button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center text-white bg-dark p-3">
+    &copy; 2025 | University of Sussex
+  </footer>
+
+  <!-- 3D Script -->
+  <script>
+    let scene, camera, renderer, controls, mixer, clock, model, light;
+    let actions = [];
+    const originalTransforms = new Map();
+    const colors = ["#8b0000", "#ffff00", "#00ff00", "#0000ff"];
+    let colorIndex = 0;
+
+    // Sound setup
+    const jumpSound = new Audio("sounds/jump-sound-14839.mp3");
+    const whooshSound = new Audio("sounds/whoosh-6316.mp3");
+    const bangSound = new Audio("sounds/bang-100662.mp3");
+
+    init();
+    animate();
+
+    function init() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x111111);
+
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / (window.innerHeight * 0.8), 0.1, 1000);
+      camera.position.set(0, 2, 6);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight * 0.8);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      renderer.shadowMap.enabled = true;
+      container.appendChild(renderer.domElement);
+
+      clock = new THREE.Clock();
+
+      light = new THREE.HemisphereLight(0xffffbb, 0x080820, 0.4);
+      scene.add(light);
+
+      const mainLight = new THREE.DirectionalLight(0xffffff, 0.6);
+      mainLight.position.set(0, 3, 3);
+      mainLight.castShadow = true;
+      scene.add(mainLight);
+
+      const spotLight = new THREE.SpotLight(0xffffff, 0.8);
+      spotLight.position.set(0, 5, 5);
+      spotLight.angle = Math.PI / 6;
+      spotLight.penumbra = 0.2;
+      spotLight.castShadow = true;
+      spotLight.shadow.mapSize.set(1024, 1024);
+      scene.add(spotLight);
+
+      const fillLightLeft = new THREE.PointLight(0xff5555, 0.6, 10);
+      fillLightLeft.position.set(-3, 2, 1);
+      scene.add(fillLightLeft);
+
+      const fillLightRight = new THREE.PointLight(0xff5555, 0.6, 10);
+      fillLightRight.position.set(3, 2, 1);
+      scene.add(fillLightRight);
+
+      const backLight = new THREE.PointLight(0xff5555, 0.7, 10);
+      backLight.position.set(0, 2, -3);
+      scene.add(backLight);
+
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 10),
+        new THREE.MeshStandardMaterial({ color: 0x1a1a1a })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -1;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 1, 0);
+      controls.update();
+
+      const loader = new THREE.GLTFLoader();
+      loader.load("models/sourgumy.glb", function (gltf) {
+        model = gltf.scene;
+        model.position.y = 0;
+
+        model.traverse((child) => {
+          if (child.isMesh) {
+            if (child.name.toLowerCase().includes("plane") || child.material.color.equals(new THREE.Color("red"))) {
+              child.visible = false;
+            } else {
+              originalTransforms.set(child, {
+                position: child.position.clone(),
+                rotation: child.rotation.clone(),
+                scale: child.scale.clone(),
+                opacity: child.material.opacity
+              });
+
+              child.castShadow = true;
+              child.receiveShadow = true;
+              child.material = new THREE.MeshPhysicalMaterial({
+                color: new THREE.Color(colors[colorIndex]),
+                roughness: 0.3,
+                metalness: 0,
+                clearcoat: 1,
+                clearcoatRoughness: 0.15,
+                transmission: 0.25,
+                thickness: 7.5,
+                transparent: true,
+                opacity: 1.0,
+                ior: 1.45,
+                reflectivity: 0.1,
+                attenuationDistance: 0.12,
+                attenuationColor: new THREE.Color("#4b0000")
+              });
+            }
+          }
+        });
+
+        scene.add(model);
+        mixer = new THREE.AnimationMixer(model);
+        gltf.animations.forEach((clip) => {
+          const action = mixer.clipAction(clip);
+          actions.push(action);
+        });
+      });
+
+      window.addEventListener("resize", onWindowResize);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (mixer) mixer.update(clock.getDelta());
+      renderer.render(scene, camera);
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / (window.innerHeight * 0.8);
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight * 0.8);
+    }
+
+    document.getElementById("playAnimation").addEventListener("click", function () {
+      if (!model) return;
+
+      jumpSound.play();
+
+      gsap.to(model.position, {
+        y: 2,
+        duration: 0.5,
+        ease: "power1.out",
+        onComplete: () => {
+          whooshSound.play();
+
+          gsap.to(model.rotation, {
+            x: model.rotation.x + Math.PI * 2,
+            duration: 0.5,
+            ease: "power2.inOut"
+          });
+
+          gsap.to(model.position, {
+            y: 0,
+            duration: 0.5,
+            ease: "bounce.out",
+            delay: 0.5,
+            onComplete: () => {
+              bangSound.play();
+
+              model.traverse((child) => {
+                if (child.isMesh) {
+                  const direction = new THREE.Vector3(
+                    (Math.random() - 0.5) * 5,
+                    (Math.random() - 0.5) * 5 + 2,
+                    (Math.random() - 0.5) * 5
+                  );
+
+                  gsap.to(child.position, {
+                    x: direction.x,
+                    y: direction.y,
+                    z: direction.z,
+                    duration: 1,
+                    ease: "power2.out"
+                  });
+
+                  gsap.to(child.scale, {
+                    x: 0.1,
+                    y: 0.1,
+                    z: 0.1,
+                    duration: 1,
+                    ease: "power2.out"
+                  });
+
+                  gsap.to(child.material, {
+                    opacity: 0,
+                    duration: 1,
+                    ease: "power2.out"
+                  });
+                }
+              });
+            }
+          });
+        }
+      });
+    });
+
+    document.getElementById("resetAnimation").addEventListener("click", function () {
+      if (!model) return;
+      model.rotation.set(0, 0, 0);
+      model.position.set(0, 0, 0);
+      model.scale.set(1, 1, 1);
+
+      model.traverse((child) => {
+        if (child.isMesh && originalTransforms.has(child)) {
+          const original = originalTransforms.get(child);
+          gsap.to(child.position, { x: original.position.x, y: original.position.y, z: original.position.z, duration: 0.5 });
+          gsap.to(child.scale, { x: original.scale.x, y: original.scale.y, z: original.scale.z, duration: 0.5 });
+          gsap.to(child.material, { opacity: original.opacity, duration: 0.5 });
+        }
+      });
+    });
+
+    document.getElementById("toggleWireframe").addEventListener("click", function () {
+      if (model) {
+        model.traverse((child) => {
+          if (child.isMesh) {
+            child.material.wireframe = !child.material.wireframe;
+          }
+        });
+      }
+    });
+
+    document.getElementById("toggleLight").addEventListener("click", function () {
+      light.visible = !light.visible;
+    });
+
+    document.getElementById("changeColor").addEventListener("click", () => {
+      if (!model) return;
+      colorIndex = (colorIndex + 1) % colors.length;
+      const newColor = new THREE.Color(colors[colorIndex]);
+      model.traverse((child) => {
+        if (child.isMesh && child.material) {
+          child.material.color.set(newColor);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

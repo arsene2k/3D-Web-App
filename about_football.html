@@ -1,0 +1,80 @@
+<section class="about py-5 container">
+  <h1 class="display-4">Football Model: About This Project</h1>
+
+  <h2 class="mt-4">1. Why I Chose This Model</h2>
+  <p>
+    I chose to model a football because of the visual complexity hidden in what looks like a simple object. The challenge wasn’t just about geometry—it was about realism. From the stitched hexagons and pentagons to the way light catches the slightly pebbled surface of a match ball, this project forced me to think critically about detail, texture, and surface response under lighting. I also added a football pitch with a goal net, turning it into a dynamic, animated mini-scene rather than a static object.
+  </p>
+
+  <h2 class="mt-4">2. Blender Modeling & Shading Process</h2>
+  <p>
+    The ball began as a modified <code>Icosphere</code>, carefully adjusted to maintain the traditional panel structure of a real football. But the core of the realism came from the shader. I used Blender's <strong>Shader Editor</strong> to create a complex node setup that simulated material separation, glossiness variation, and subtle bump across the seams.
+  </p>
+
+  <p>
+    The shader made use of <code>ColorRamps</code> and <code>Noise Textures</code> piped into a <strong>Bump Node</strong> to simulate surface irregularities. I carefully tweaked <code>Roughness</code> to vary subtly across the black and white panels, and used procedural masks to separate materials within the same shader. I also ensured the base color had just enough variation to avoid a plastic look.
+  </p>
+
+  <p><strong>Ball Shader Node Setup:</strong></p>
+  <img src="screenshots/render ball settings.png" alt="Football Shader Graph" class="img-fluid rounded shadow mb-5">
+
+   <p><strong>grass  Shader Node Setup:</strong></p>
+  <img src="screenshots/pitch settings.png" alt="Football Shader Graph" class="img-fluid rounded shadow mb-5">
+
+  <h2 class="mt-4">2.1 Creating the Grass Pitch in Blender</h2>
+  <p>
+    To achieve a realistic football pitch, I modeled a large flat plane and populated it with grass blades using Blender’s <strong>Hair Particle System</strong>. Each blade was a simple narrow plane, oriented upward and duplicated across the surface. Under the <code>Render</code> tab, I set the emitter to use the blade mesh as the instanced object. 
+  </p>
+  <p>
+    I enabled <strong>Children</strong> particles to simulate lush density while keeping performance manageable. For variation, I added randomness in scale, rotation, and clumping. In the Shader Editor, I used a combination of <code>ColorRamp</code> and <code>Noise Texture</code> to break up the green tone and simulate real-world lighting variation. Subsurface scattering and a subtle normal bump helped catch light and shadow naturally.
+  </p>
+
+  <h2 class="mt-4">2.2 Goal Post Modeling & Collision Animation</h2>
+  <p>
+    The goalpost was modeled in Blender using simple geometry with a focus on accuracy and export compatibility. I created the posts and crossbar using cylinders, and the net using a subdivided plane. Initially, I used Blender’s <strong>Cloth Simulation</strong> and <strong>Collision</strong> modifiers to simulate real net physics. In Blender, the effect was beautiful—flexing and reacting on ball impact.
+  </p>
+
+  <p>
+    But once exported as <code>.glb</code> and imported into Three.js, the cloth physics were no longer functional. I tried writing custom vertex animations in JavaScript to replicate the cloth effect, but this caused performance issues. My solution was to animate the net’s position using <strong>GSAP</strong>, triggered by a proximity check between the ball and the net.
+  </p>
+
+  <pre><code class="language-js">
+// Ball-to-net collision detection
+const ballCenter = new THREE.Vector3();
+ballParts.forEach(p => ballCenter.add(p.position));
+ballCenter.divideScalar(ballParts.length);
+
+const distanceToNet = ballCenter.distanceTo(goalNet.position);
+if (distanceToNet < 1.0 && !goalNet.shaking) {
+  goalNet.shaking = true;
+  netSound.play();
+  gsap.to(goalNet.position, {
+    x: goalNet.position.x + 0.1,
+    yoyo: true,
+    repeat: 3,
+    duration: 0.05,
+    onComplete: () => { goalNet.shaking = false; }
+  });
+}
+  </code></pre>
+
+  <h2 class="mt-4">3. Fixing Broken Web Export</h2>
+  <p>
+    After exporting from Blender, I noticed visual differences: the ball looked overly smooth and the pitch texture appeared flat in the Three.js scene. Below is the scene before baking fixes:
+  </p>
+
+  <p><strong>Before Fix (Broken Shader):</strong></p>
+  <img src="screenshots/befor fix.png" alt="Broken Pitch Look" class="img-fluid rounded shadow mb-3">
+
+  <p>
+    To fix this, I baked the procedural materials into a single texture using Blender's Bake system. I duplicated the football mesh, unwrapped a new UV map, and baked the <code>Diffuse Color</code>, <code>Roughness</code>, and <code>Normal</code> maps into a single set. This was then re-applied in Blender and exported using the GLTF format with <code>Embed Textures</code> enabled.
+  </p>
+
+  <p><strong>After Fix (Working Shader & Layout):</strong></p>
+  <img src="screenshots/ball fixed.png" alt="Fixed Football Look" class="img-fluid rounded shadow mb-5">
+
+  <h2 class="mt-4">4. Final Thoughts & Takeaways</h2>
+  <p>
+    This football scene was one of my most technically demanding projects. It combined procedural shading, performance optimization through baking, particle systems, and browser-based animation using Three.js and GSAP. I faced real export limitations and learned to pivot—sometimes replacing simulation with logic-driven animations. It proved that I can model, texture, animate, and deploy interactive 3D scenes confidently from Blender to the browser.
+  </p>
+</section>

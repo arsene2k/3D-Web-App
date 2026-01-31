@@ -1,0 +1,101 @@
+<section class="about py-5 container">
+  <h1 class="display-4"> Sour Gummy Model About This Project</h1>
+
+  <h2 class="mt-4">1. Why I Chose This Model</h2>
+  <p>
+    I chose to model a sour gummy bear not just because it looked fun, but because it carried meaning and posed a unique technical challenge. My young nephew is non-verbal and absolutely loves gummy bears. Whenever I bring him a packet, his face lights up. That emotional connection made this project more personal and gave me purpose as I worked on it. But this wasn't just sentimental—it was strategic. I knew that creating a gummy bear with a sugary texture would push my Blender skills in areas I had struggled with: subsurface scattering, transparency, and particle systems. These are advanced areas in 3D rendering, and tackling them in one model helped me grow significantly as a 3D artist.
+  </p>
+
+  <h2 class="mt-4">2. Blender Modelling & Shading Process</h2>
+  <p>
+    I started with a standard UV Sphere in Blender and used proportional editing to stretch and reshape it into a bear-like figure. The ears, arms, and legs were individually modeled using simple shapes like cylinders and spheres. I merged these parts together using the Boolean modifier and applied remeshing to create a smooth, sculptable mesh. The model was then refined with the Sculpt tool to improve form, symmetry, and anatomical believability.
+  </p>
+
+  <p>
+    For the material, I aimed to replicate the soft, translucent quality of real gummy candy. This involved setting the <code>Transmission</code> to 1.0 in the Principled BSDF shader, which allows light to pass through the model. I adjusted the <code>Roughness</code> to around 0.1 to give the surface slight diffusion, and I set the <code>IOR</code> to 1.33 to match the refractive index of gelatin-based candy. To simulate the inner depth and color fading found in actual gummies, I added a <strong>Volume Absorption</strong> node with a density of 5.0. This darkens the material from within, based on its thickness.
+  </p>
+
+  <p>
+    I added surface irregularity using a <strong>Noise Texture</strong> piped through a <strong>ColorRamp</strong> and into a <strong>Bump Map</strong>. This created small surface distortions that broke the light evenly and added realism.
+  </p>
+
+  <p>
+    The sugar was one of the hardest parts. I modeled small cube-like sugar crystals and added them to a separate collection called <code>sour bits</code>. Then I used a <strong>particle system</strong> to scatter these bits across the surface of the bear. I had to tweak the randomness, density, and orientation to make them look natural. Their material used high-transmission with very low roughness, giving them a sparkly, translucent frost effect.
+  </p>
+
+  <p><strong>Rendered Gummy Bear in Blender:</strong></p>
+  <img src="screenshots/sourGummy.png" alt="Rendered Gummy Bear" class="img-fluid rounded shadow mb-3">
+
+  <p><strong>Shading Node Graph:</strong></p>
+  <img src="screenshots/gummy shading.png" alt="Shader Node Graph" class="img-fluid rounded shadow mb-5">
+
+  <h2 class="mt-4">3. Visual Differences: Blender vs Web Viewer</h2>
+  <p>
+    When I exported the model to <code>.glb</code> and loaded it into Three.js, the look changed drastically. The material became flat and plasticky. The sugar particles lost their transparent shimmer and became opaque white. A red plane also appeared under the bear, which wasn’t part of the look I intended.
+  </p>
+
+  <p><strong>Before Fix (Broken Web Version):</strong></p>
+  <img src="screenshots/1st on website.png" alt="Broken Web Version" class="img-fluid rounded shadow mb-3">
+
+  <p>
+    To solve this, I first disabled the red base plane using JavaScript by checking the mesh name and setting <code>visible = false</code>. Then I rewrote all the gummy materials in JavaScript using <strong>MeshPhysicalMaterial</strong>. I manually set parameters like <code>transmission</code>, <code>thickness</code>, <code>ior</code>, and <code>attenuationDistance</code> to mimic what I did in Blender. I also adjusted tone mapping using ACESFilmic and increased exposure to make the gummy pop under light.
+  </p>
+
+  <p><strong>After Fix (Final Web Version):</strong></p>
+  <img src="screenshots/fix gummy.png" alt="Fixed Gummy Bear" class="img-fluid rounded shadow mb-5">
+
+  <h2 class="mt-4">4. Animation & Interactivity</h2>
+  <p>
+    I used GSAP to create a dramatic animation that happens when you click the "Play Animation" button. The bear first jumps up with an upward ease, then spins mid-air with a "whoosh" sound, and finally lands with a bounce before exploding.
+  </p>
+  <p>
+    The explosion is handled by traversing each mesh child and applying random transformations in position and scale, plus fading out their opacity. This was timed with a final explosion sound. To add realism, I synced audio using HTML5 <code>Audio</code> objects, triggered at each animation stage.
+  </p>
+
+  <pre><code class="language-js">
+const jumpSound = new Audio("sounds/jump-sound-14839.mp3");
+const whooshSound = new Audio("sounds/whoosh-6316.mp3");
+const bangSound = new Audio("sounds/bang-100662.mp3");
+
+playButton.addEventListener('click', () => {
+  jumpSound.play();
+  gsap.to(model.position, {
+    y: 2,
+    duration: 0.5,
+    onComplete: () => {
+      whooshSound.play();
+      gsap.to(model.rotation, {
+        y: model.rotation.y + Math.PI * 2,
+        duration: 0.6,
+        onComplete: () => {
+          bangSound.play();
+          model.traverse(child => {
+            gsap.to(child.position, {...});
+            gsap.to(child.scale, { x: 0, y: 0, z: 0 });
+            gsap.to(child.material, { opacity: 0 });
+          });
+        }
+      });
+    }
+  });
+});
+  </code></pre>
+
+  <p>
+    I also added buttons to reset the gummy, toggle wireframe mode, change lighting, and cycle the bear's color. These were written in clean, modular JavaScript functions to keep everything organized.
+  </p>
+
+  <h2 class="mt-4">5. Reflection: What I Learned</h2>
+  <p>
+    I learned how to translate complex Blender materials into real-time WebGL shaders. I got better at debugging rendering issues, understanding tone mapping, and syncing sound with animations. Building the UI taught me how to manage state, user input, and modular functions in JavaScript. More importantly, I stopped relying on tutorials and started solving problems independently.
+  </p>
+
+  <h2 class="mt-4">6. Final Thoughts & What Iwould  Improve</h2>
+  <p>
+    If I had more time, I would render sugar as InstancedMesh in Three.js to improve performance. I would also create a secondary light scene to mimic photography studios. Lastly, i would integrate a UI switch for toggling between wireframe, flat, and photoreal rendering to demonstrate how lighting affects perception.
+  </p>
+
+  <p>
+    Overall, this project was more than just a 3D model—it was proof that I have grown grown in design, development, and debugging, and that I can take a model from Blender and bring it fully to life inside a web browser.
+  </p>
+</section>
